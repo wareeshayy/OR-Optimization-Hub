@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OR Algorithms Hub | Aquamarine Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <style>
+    /* Premium accents */
+    :root {
+      --primary-color: #7fffd4;
+    }
+    .hero-badge {
+      background: rgba(127, 255, 212, 0.1);
+      border: 1px solid rgba(127, 255, 212, 0.2);
+      color: var(--primary-color);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-animation">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+    <div class="floating-shape shape-4"></div>
+  </div>
+
+  <div class="app-container">
+    <nav class="navbar glass-panel">
+      <div class="logo">
+        <span class="logo-icon">💠</span>
+        <span class="logo-text">OR<span class="highlight">HUB</span></span>
+      </div>
+      <div class="nav-links">
+        <a href="#hero" class="nav-link active">Home</a>
+        <a href="#tools" class="nav-link">Algorithms</a>
+        <a href="#" class="nav-link">Docs</a>
+      </div>
+    </nav>
+
+    <section id="hero" class="hero-section">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span>✨</span> Aquamarine Redesign Active
+        </div>
+        <h1 class="hero-title">
+          Optimize Your <br />
+          <span class="gradient-text">Operations</span> <br />
+          Research.
+        </h1>
+        <p class="hero-description">
+          A high-performance algorithm visualizer for Operations Research. Solve Linear Programming, Transportation, and Assignment problems with ease.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-number">7+</span>
+            <span class="stat-label">Core Solvers</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">O(n³)</span>
+            <span class="stat-label">Avg Complexity</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a href="#tools" class="btn primary large">
+            Explore Tools <span class="btn-arrow">→</span>
+          </a>
+          <button class="btn secondary large">View Docs</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="visual-card glass-panel">
+          <div class="card-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="visual-content">
+            <div class="code-line"><span class="code-comment">// Solver Initialization...</span></div>
+            <div class="code-line"><span class="code-keyword">const</span> hub = <span class="code-keyword">new</span> ORHub({ theme: <span class="code-success">"aquamarine"</span> });</div>
+            <div class="code-line indent">rendering: <span class="code-success">"dynamic"</span>,</div>
+            <div class="code-line indent">mode: <span class="code-success">"visualization"</span>,</div>
+            <div class="code-line indent">ready: <span class="code-success">true</span></div>
+            <div class="code-line"><span class="code-comment">// High-fidelity UI loaded.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools" class="tools-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="title-icon">🧮</span>
+          Algorithm <span class="highlight">Suite</span>
+        </h2>
+        <p class="section-subtitle">
+          Highly specialized optimization solvers for academic and professional use
+        </p>
+      </div>
+
+      <div class="tools-grid">
+        <!-- Simplex Method Card -->
+        <a href="SimplexMethod/index.html" class="tool-card glass-panel">
+          <div class="card-glow glow-blue"></div>
+          <div class="tool-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 3v18h18" />
+              <path d="M18 9l-5 5-4-3-6 6" />
+            </svg>
+          </div>
+          <div class="tool-content">
+            <h3 class="tool-title">Simplex Method</h3>
+            <p class="tool-description">
+              Linear Programming solver with Sensitivity Analysis support.
+            </p>
+          </div>
+          <div class="tool-arrow"><span>→</span></div>
+        </a>
+
+        <!-- Transportation Problem Card -->
+        <a href="TransportationProblem/index.html" class="tool-card glass-panel">
+          <div class="card-glow glow-green"></div>
+          <div class="tool-icon icon-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="1" y="3" width="15" height="13" rx="2" />
+              <path d="M16 8h4l3 5v5h-7" />
+              <circle cx="5.5" cy="18.5" r="2.5" />
+              <circle cx="18.5" cy="18.5" r="2.5" />
+            </svg>
+          </div>
+          <div class="tool-content">
+            <h3 class="tool-title">Transportation</h3>
+            <p class="tool-description">
+              Optimize shipping routes with NW Corner and VAM.
+            </p>
+          </div>
+          <div class="tool-arrow"><span>→</span></div>
+        </a>
+
+        <!-- Assignment Problem Card -->
+        <a href="AssignmentProblem/index.html" class="tool-card glass-panel">
+          <div class="card-glow glow-purple"></div>
+          <div class="tool-icon icon-teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </div>
+          <div class="tool-content">
+            <h3 class="tool-title">Assignment</h3>
+            <p class="tool-description">
+              Matching optimization using the Hungarian Method.
+            </p>
+          </div>
+          <div class="tool-arrow"><span>→</span></div>
+        </a>
+
+        <!-- Knapsack Problem Card -->
+        <a href="Knapsack/index.html" class="tool-card glass-panel">
+          <div class="card-glow glow-orange"></div>
+          <div class="tool-icon icon-mint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+          </div>
+          <div class="tool-content">
+            <h3 class="tool-title">0/1 Knapsack</h3>
+            <p class="tool-description">
+              Dynamic Programming solver for optimal selection.
+            </p>
+          </div>
+          <div class="tool-arrow"><span>→</span></div>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <span class="logo-icon">💠</span>
+          <span>OR<span class="highlight">HUB</span></span>
+        </div>
+        <p class="footer-text">© 2026 OR Algorithms Hub. Aquamarine Edition.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/dashboard.js"></script>
+</body>
+
+</html>

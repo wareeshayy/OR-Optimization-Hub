@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knapsack Problem - OR Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <div class="app-container">
+    <header>
+      <a href="../index.html" class="back-to-dashboard">
+        <span>←</span> Back to Dashboard
+      </a>
+      <h1 id="page-title"><span class="highlight">Knapsack</span> Problem</h1>
+      <p id="page-subtitle">Dynamic Programming solution with step-by-step visualization</p>
+    </header>
+
+    <!-- Knapsack Type Tab Bar -->
+    <div class="tab-bar" id="knapsack-type-tabs">
+      <button class="tab-btn active" data-type="zero-one">
+        <span class="tab-icon">📦</span>
+        <span class="tab-text">0/1 Knapsack</span>
+      </button>
+      <button class="tab-btn" data-type="bounded">
+        <span class="tab-icon">📊</span>
+        <span class="tab-text">Bounded Knapsack</span>
+      </button>
+      <button class="tab-btn" data-type="unbounded">
+        <span class="tab-icon">∞</span>
+        <span class="tab-text">Unbounded Knapsack</span>
+      </button>
+    </div>
+
+    <!-- Input Section -->
+    <section id="input-section" class="glass-panel">
+      <div class="section-header">
+        <h2>Problem Input</h2>
+        <div class="btn-group">
+          <button id="generate-btn" class="btn secondary">🎲 Random</button>
+          <button id="clear-btn" class="btn secondary">Clear</button>
+        </div>
+      </div>
+
+      <!-- Capacity Input -->
+      <div class="form-group">
+        <label>Knapsack Capacity (W)</label>
+        <input type="number" id="capacity-input" class="capacity-input" value="8" min="1" max="50" />
+      </div>
+
+      <!-- Items Table -->
+      <div class="form-group">
+        <label>Items</label>
+        <div class="items-table-container">
+          <table id="items-table" class="items-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Weight (w<sub>i</sub>)</th>
+                <th>Value/Profit (v<sub>i</sub>)</th>
+                <th class="qty-column hidden">Max Qty (q<sub>i</sub>)</th>
+              </tr>
+            </thead>
+            <tbody id="items-tbody">
+              <tr data-item="1">
+                <td class="item-label">Item 1</td>
+                <td>
+                  <input type="number" class="weight-input" value="2" min="1" />
+                </td>
+                <td>
+                  <input type="number" class="value-input" value="2" min="1" />
+                </td>
+                <td class="qty-column hidden">
+                  <input type="number" class="qty-input" value="2" min="1" />
+                </td>
+              </tr>
+              <tr data-item="2">
+                <td class="item-label">Item 2</td>
+                <td>
+                  <input type="number" class="weight-input" value="3" min="1" />
+                </td>
+                <td>
+                  <input type="number" class="value-input" value="3" min="1" />
+                </td>
+                <td class="qty-column hidden">
+                  <input type="number" class="qty-input" value="2" min="1" />
+                </td>
+              </tr>
+              <tr data-item="3">
+                <td class="item-label">Item 3</td>
+                <td>
+                  <input type="number" class="weight-input" value="4" min="1" />
+                </td>
+                <td>
+                  <input type="number" class="value-input" value="4" min="1" />
+                </td>
+                <td class="qty-column hidden">
+                  <input type="number" class="qty-input" value="2" min="1" />
+                </td>
+              </tr>
+              <tr data-item="4">
+                <td class="item-label">Item 4</td>
+                <td>
+                  <input type="number" class="weight-input" value="5" min="1" />
+                </td>
+                <td>
+                  <input type="number" class="value-input" value="5" min="1" />
+                </td>
+                <td class="qty-column hidden">
+                  <input type="number" class="qty-input" value="2" min="1" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="item-controls">
+          <button id="add-item-btn" class="btn small">+ Add Item</button>
+          <button id="remove-item-btn" class="btn small">- Remove Item</button>
+        </div>
+      </div>
+
+      <!-- Optional Constraints Section -->
+      <div class="constraints-section" id="constraints-section">
+        <div class="constraints-header" id="constraints-toggle">
+          <h3>⚙️ Optional Constraints</h3>
+          <span class="collapse-icon">▼</span>
+        </div>
+        <div class="constraints-content" id="constraints-content">
+          <!-- Priority Constraint -->
+          <div class="constraint-group">
+            <div class="constraint-checkbox">
+              <input type="checkbox" id="enable-priority" />
+              <label for="enable-priority">
+                <strong>Item Priority</strong>
+                <span class="constraint-desc">Higher priority items preferred when values are equal</span>
+              </label>
+            </div>
+            <div class="priority-inputs hidden" id="priority-inputs">
+              <p class="constraint-hint">Set priority (1-10, higher = more important):</p>
+              <div id="priority-items-container"></div>
+            </div>
+          </div>
+
+          <!-- Max Quantity Override -->
+          <div class="constraint-group" id="max-qty-constraint">
+            <div class="constraint-checkbox">
+              <input type="checkbox" id="enable-max-qty" />
+              <label for="enable-max-qty">
+                <strong>Item Quantity Limits</strong>
+                <span class="constraint-desc">Limit specific items (e.g., "Item 2 can't be more than 3")</span>
+              </label>
+            </div>
+            <div class="max-qty-inputs hidden" id="max-qty-inputs">
+              <p class="constraint-hint">Override max quantity for specific items:</p>
+              <div id="max-qty-items-container"></div>
+            </div>
+          </div>
+
+          <!-- Required Items -->
+          <div class="constraint-group">
+            <div class="constraint-checkbox">
+              <input type="checkbox" id="enable-required" />
+              <label for="enable-required">
+                <strong>Required Items</strong>
+                <span class="constraint-desc">These items MUST be included in the solution</span>
+              </label>
+            </div>
+            <div class="required-inputs hidden" id="required-inputs">
+              <p class="constraint-hint">Select items that must be included:</p>
+              <div id="required-items-container" class="checkbox-grid"></div>
+            </div>
+          </div>
+
+          <!-- Excluded Items -->
+          <div class="constraint-group">
+            <div class="constraint-checkbox">
+              <input type="checkbox" id="enable-excluded" />
+              <label for="enable-excluded">
+                <strong>Excluded Items</strong>
+                <span class="constraint-desc">These items CANNOT be included in the solution</span>
+              </label>
+            </div>
+            <div class="excluded-inputs hidden" id="excluded-inputs">
+              <p class="constraint-hint">Select items to exclude:</p>
+              <div id="excluded-items-container" class="checkbox-grid"></div>
+            </div>
+          </div>
+
+          <!-- Item Groups -->
+          <div class="constraint-group">
+            <div class="constraint-checkbox">
+              <input type="checkbox" id="enable-groups" />
+              <label for="enable-groups">
+                <strong>Item Group Limits</strong>
+                <span class="constraint-desc">At most N items from a group (e.g., "At most 2 from items 1,2,3")</span>
+              </label>
+            </div>
+            <div class="groups-inputs hidden" id="groups-inputs">
+              <div id="groups-container"></div>
+              <button id="add-group-btn" class="btn small secondary">+ Add Group</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-bar">
+        <button id="solve-btn" class="btn primary large">
+          Solve Knapsack
+        </button>
+      </div>
+    </section>
+
+    <!-- Visualization Section -->
+    <section id="visualization-section" class="glass-panel hidden">
+      <div class="section-header">
+        <h2>Solution Process</h2>
+        <div class="step-navigation">
+          <button id="prev-step-btn" class="btn secondary small">
+            ← Previous
+          </button>
+          <span id="step-indicator">Step 0 / 0</span>
+          <button id="next-step-btn" class="btn secondary small">
+            Next →
+          </button>
+        </div>
+      </div>
+
+      <!-- Problem Summary -->
+      <div id="problem-summary" class="info-box" style="margin-bottom: 2rem">
+        <h3>Problem Summary</h3>
+        <div id="problem-summary-content"></div>
+      </div>
+
+      <!-- Current Step Explanation -->
+      <div id="step-explanation" class="step-explanation-box">
+        <h3 id="step-title">Step Title</h3>
+        <p id="step-description">Step description will appear here...</p>
+      </div>
+
+      <!-- DP Table Container -->
+      <div id="dp-table-container" class="dp-table-wrapper">
+        <h3>Dynamic Programming Table</h3>
+        <div id="dp-table-content"></div>
+      </div>
+
+      <!-- Current Cell Calculation -->
+      <div id="calculation-box" class="calculation-box hidden">
+        <h4>Cell Calculation</h4>
+        <div id="calculation-content"></div>
+      </div>
+
+      <!-- Backtracking Section -->
+      <div id="backtrack-section" class="hidden">
+        <h3>Backtracking - Finding Selected Items</h3>
+        <div id="backtrack-content"></div>
+      </div>
+
+      <!-- Final Solution -->
+      <div id="solution-container" class="info-box hidden">
+        <h3>Optimal Solution</h3>
+        <div id="solution-details"></div>
+      </div>
+
+      <!-- Auto Solve -->
+      <div class="auto-solve-container">
+        <button id="auto-solve-btn" class="btn accent">
+          ▶ Auto Solve (Animate)
+        </button>
+        <button id="skip-to-end-btn" class="btn secondary">
+          Skip to Solution
+        </button>
+      </div>
+    </section>
+
+    <!-- Algorithm Explanation -->
+    <section id="algorithm-section" class="glass-panel">
+      <h2>Algorithm Explanation</h2>
+      <div class="algorithm-content" id="algorithm-content">
+        <!-- 0/1 Knapsack (default) -->
+        <div class="algo-card">
+          <h4 id="algo-title">0/1 Knapsack Problem</h4>
+          <p id="algo-description">
+            Given <strong>n</strong> items with weights and values, determine
+            which items to include in a knapsack of capacity
+            <strong>W</strong> to maximize total value without exceeding the
+            weight limit. Each item can be selected <strong>at most once</strong>.
+          </p>
+        </div>
+
+        <div class="algo-card">
+          <h4>Dynamic Programming Recurrence</h4>
+          <div class="formula-box" id="formula-box">
+            <p><strong>K[i, w] = </strong></p>
+            <ul style="list-style: none; padding-left: 1rem">
+              <li>• <code>0</code> if i = 0 or w = 0</li>
+              <li>
+                • <code>K[i-1, w]</code> if w<sub>i</sub> &gt; w (item too heavy)
+              </li>
+              <li>
+                •
+                <code>max(K[i-1, w], v<sub>i</sub> + K[i-1, w - w<sub>i</sub>])</code>
+                otherwise
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="algo-card">
+          <h4>Time Complexity</h4>
+          <p id="complexity-description">
+            <strong>O(n × W)</strong> where n is the number of items and W is
+            the knapsack capacity. This is a pseudo-polynomial time algorithm.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>OR Hub - Operations Research Algorithm Visualizers</p>
+    </footer>
+  </div>
+
+  <script src="js/knapsack.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

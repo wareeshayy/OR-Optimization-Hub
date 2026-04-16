@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Travelling Salesman Problem - Dynamic Programming</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+      <div class="floating-shape shape-1"></div>
+      <div class="floating-shape shape-2"></div>
+      <div class="floating-shape shape-3"></div>
+    </div>
+
+    <div class="app-container">
+      <!-- Header -->
+      <header class="header glass-panel">
+        <a href="../simplex_method/index.html" class="back-btn">
+          ← Back to Hub
+        </a>
+        <h1>
+          <span class="icon">🚗</span>
+          Travelling Salesman Problem
+        </h1>
+        <p class="subtitle">
+          Dynamic Programming with Branch & Bound Tree Visualization
+        </p>
+      </header>
+
+      <!-- Input Section -->
+      <section id="input-section" class="glass-panel">
+        <div class="section-header">
+          <h2>Problem Input</h2>
+          <div class="btn-group">
+            <button id="load-example-btn" class="btn secondary">
+              📖 Load Example
+            </button>
+            <button id="random-btn" class="btn accent">🎲 Random</button>
+            <button id="clear-btn" class="btn secondary">Clear</button>
+          </div>
+        </div>
+
+        <!-- Problem Description -->
+        <div class="form-group">
+          <label>Distance Matrix</label>
+          <p class="info-text">
+            Enter the distance/cost matrix. Rows represent "from" cities,
+            columns represent "to" cities. Use <code>0</code> for diagonal (same
+            city), <code>∞</code> or <code>M</code> for no direct path.
+          </p>
+        </div>
+
+        <!-- Matrix Size -->
+        <div class="form-group inline">
+          <label>Number of Cities:</label>
+          <div class="size-controls">
+            <button id="decrease-size" class="btn small">−</button>
+            <span id="matrix-size">4</span>
+            <button id="increase-size" class="btn small">+</button>
+          </div>
+          <label style="margin-left: 2rem">Starting City:</label>
+          <select id="start-city" class="select-input">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+        </div>
+
+        <!-- Distance Matrix Input -->
+        <div class="matrix-container">
+          <div id="matrix-input" class="matrix-grid"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-bar">
+          <button id="solve-btn" class="btn primary large">🔍 Solve TSP</button>
+        </div>
+      </section>
+
+      <!-- Visualization Section -->
+      <section id="visualization-section" class="glass-panel hidden">
+        <div class="section-header">
+          <h2>Solution Process (Dynamic Programming)</h2>
+          <div class="step-navigation">
+            <button id="prev-step-btn" class="btn secondary small">
+              ← Previous
+            </button>
+            <span id="step-indicator">Step 0 / 0</span>
+            <button id="next-step-btn" class="btn secondary small">
+              Next →
+            </button>
+          </div>
+        </div>
+
+        <!-- Problem Summary -->
+        <div id="problem-summary" class="info-box">
+          <h3>Problem Summary</h3>
+          <div id="problem-summary-content"></div>
+        </div>
+
+        <!-- Current Step Explanation -->
+        <div id="step-explanation" class="step-explanation-box">
+          <h3 id="step-title">Step Title</h3>
+          <div id="step-description">Step description will appear here...</div>
+        </div>
+
+        <!-- Graph Visualization -->
+        <div id="graph-container" class="graph-wrapper">
+          <h3>City Network</h3>
+          <div id="graph-visual"></div>
+        </div>
+
+        <!-- Branch & Bound Tree -->
+        <div id="tree-container" class="tree-wrapper">
+          <h3>Branch & Bound Tree (State Space)</h3>
+          <div id="tree-visual"></div>
+        </div>
+
+        <!-- DP Table Container -->
+        <div id="dp-table-container" class="dp-table-wrapper">
+          <h3>Dynamic Programming Calculations</h3>
+          <div id="dp-table-content"></div>
+        </div>
+
+        <!-- Final Solution -->
+        <div id="solution-container" class="info-box solution-box hidden">
+          <h3>🎯 Optimal Solution</h3>
+          <div id="solution-details"></div>
+        </div>
+
+        <!-- Auto Solve -->
+        <div class="auto-solve-container">
+          <button id="auto-solve-btn" class="btn accent">▶ Auto Solve</button>
+          <button id="skip-to-end-btn" class="btn secondary">
+            Skip to Solution
+          </button>
+        </div>
+      </section>
+
+      <!-- Algorithm Explanation -->
+      <section id="algorithm-section" class="glass-panel">
+        <h2>Algorithm Explanation</h2>
+        <div class="algorithm-content">
+          <div class="algo-card">
+            <h4>Travelling Salesman Problem (TSP)</h4>
+            <p>
+              Given a set of cities and distances between every pair of cities,
+              find the
+              <strong>shortest possible route</strong> that visits each city
+              exactly once and returns to the starting city.
+            </p>
+          </div>
+
+          <div class="algo-card">
+            <h4>Dynamic Programming Approach</h4>
+            <div class="formula-box">
+              <p><strong>State Definition:</strong></p>
+              <p class="formula">
+                f(i, S) = minimum cost to reach city i from starting city,
+                having visited all cities in set S
+              </p>
+
+              <p style="margin-top: 1rem">
+                <strong>Recurrence Relation:</strong>
+              </p>
+              <p class="formula">
+                f(i, S) = min<sub>j∈S</sub> { d(j, i) + f(j, S - {i}) }
+              </p>
+
+              <p style="margin-top: 1rem"><strong>Base Case:</strong></p>
+              <p class="formula">
+                f(i, {i}) = d(start, i) for all cities i ≠ start
+              </p>
+
+              <p style="margin-top: 1rem"><strong>Final Answer:</strong></p>
+              <p class="formula">
+                min<sub>i≠start</sub> { f(i, S) + d(i, start) } where S = all
+                cities
+              </p>
+            </div>
+          </div>
+
+          <div class="algo-card">
+            <h4>Time Complexity</h4>
+            <p>O(n² × 2<sup>n</sup>) where n is the number of cities</p>
+            <p class="note">
+              The DP approach is significantly faster than brute force O(n!) for
+              moderate n.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="js/tsp.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

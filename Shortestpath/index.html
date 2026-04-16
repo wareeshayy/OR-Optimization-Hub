@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shortest Path Problem - Dynamic Programming - OR Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <header>
+        <a href="../simplex_method/index.html" class="back-to-dashboard">
+          <span>←</span> Back to Dashboard
+        </a>
+        <h1>Shortest <span class="highlight">Path</span> Problem</h1>
+        <p>
+          Deterministic Dynamic Programming - Stage-by-Stage Solution with
+          Backward Recursion
+        </p>
+      </header>
+
+      <!-- Input Section -->
+      <section id="input-section" class="glass-panel">
+        <div class="section-header">
+          <h2>Problem Input</h2>
+          <div class="btn-group">
+            <button id="load-example-btn" class="btn secondary">
+              📖 Load Example
+            </button>
+            <button id="random-btn" class="btn accent">🎲 Random</button>
+            <button id="clear-btn" class="btn secondary">Clear</button>
+          </div>
+        </div>
+
+        <!-- Network Description -->
+        <div class="form-group">
+          <label>Network Structure</label>
+          <p class="info-text">
+            Define your network as stages. Enter edges in format:
+            <code>FromNode-ToNode:Cost</code> (e.g., A-B:7, A-C:8)
+          </p>
+        </div>
+
+        <!-- Stages Input -->
+        <div id="stages-container">
+          <div class="stage-input-group" data-stage="1">
+            <div class="stage-header">
+              <h4>Stage 1 (Start → Stage 2)</h4>
+              <span class="stage-badge">x₁</span>
+            </div>
+            <div class="nodes-input">
+              <label>Stage 1 Nodes (comma separated):</label>
+              <input
+                type="text"
+                class="stage-nodes"
+                placeholder="e.g., A"
+                value="A"
+              />
+            </div>
+            <div class="edges-input">
+              <label>Edges from Stage 1 to Stage 2:</label>
+              <textarea
+                class="stage-edges"
+                placeholder="e.g., A-B:17, A-C:19, A-D:18, A-E:20"
+              >
+A-B:17, A-C:19, A-D:18, A-E:20</textarea
+              >
+            </div>
+          </div>
+
+          <div class="stage-input-group" data-stage="2">
+            <div class="stage-header">
+              <h4>Stage 2</h4>
+              <span class="stage-badge">x₂</span>
+            </div>
+            <div class="nodes-input">
+              <label>Stage 2 Nodes (comma separated):</label>
+              <input
+                type="text"
+                class="stage-nodes"
+                placeholder="e.g., B, C, D, E"
+                value="B, C, D, E"
+              />
+            </div>
+            <div class="edges-input">
+              <label>Edges from Stage 2 to Stage 3:</label>
+              <textarea
+                class="stage-edges"
+                placeholder="e.g., B-F:20, B-G:13, B-H:15"
+              >
+B-F:20, B-G:13, B-H:15, C-F:12, C-G:15, C-H:20, D-F:17, D-G:18, D-H:16, E-F:22, E-G:14, E-H:18</textarea
+              >
+            </div>
+          </div>
+
+          <div class="stage-input-group" data-stage="3">
+            <div class="stage-header">
+              <h4>Stage 3</h4>
+              <span class="stage-badge">x₃</span>
+            </div>
+            <div class="nodes-input">
+              <label>Stage 3 Nodes (comma separated):</label>
+              <input
+                type="text"
+                class="stage-nodes"
+                placeholder="e.g., F, G, H"
+                value="F, G, H"
+              />
+            </div>
+            <div class="edges-input">
+              <label>Edges from Stage 3 to Stage 4:</label>
+              <textarea
+                class="stage-edges"
+                placeholder="e.g., F-I:10, F-J:12, G-I:15"
+              >
+F-I:10, F-J:12, F-K:18, G-I:15, G-J:10, G-K:15, H-I:12, H-J:20, H-K:18</textarea
+              >
+            </div>
+          </div>
+
+          <div class="stage-input-group" data-stage="4">
+            <div class="stage-header">
+              <h4>Stage 4</h4>
+              <span class="stage-badge">x₄</span>
+            </div>
+            <div class="nodes-input">
+              <label>Stage 4 Nodes (comma separated):</label>
+              <input
+                type="text"
+                class="stage-nodes"
+                placeholder="e.g., I, J, K"
+                value="I, J, K"
+              />
+            </div>
+            <div class="edges-input">
+              <label>Edges from Stage 4 to Stage 5 (Destination):</label>
+              <textarea
+                class="stage-edges"
+                placeholder="e.g., I-L:9, J-L:8, K-L:7"
+              >
+I-L:9, J-L:8, K-L:7</textarea
+              >
+            </div>
+          </div>
+
+          <div class="stage-input-group destination" data-stage="5">
+            <div class="stage-header">
+              <h4>Stage 5 (Destination)</h4>
+              <span class="stage-badge destination">x₅</span>
+            </div>
+            <div class="nodes-input">
+              <label>Destination Node:</label>
+              <input
+                type="text"
+                class="stage-nodes"
+                placeholder="e.g., L"
+                value="L"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage Controls -->
+        <div class="stage-controls">
+          <button id="add-stage-btn" class="btn small">+ Add Stage</button>
+          <button id="remove-stage-btn" class="btn small">
+            - Remove Stage
+          </button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-bar">
+          <button id="solve-btn" class="btn primary large">
+            Solve Shortest Path
+          </button>
+        </div>
+      </section>
+
+      <!-- Visualization Section -->
+      <section id="visualization-section" class="glass-panel hidden">
+        <div class="section-header">
+          <h2>Solution Process (Backward Recursion)</h2>
+          <div class="step-navigation">
+            <button id="prev-step-btn" class="btn secondary small">
+              ← Previous
+            </button>
+            <span id="step-indicator">Step 0 / 0</span>
+            <button id="next-step-btn" class="btn secondary small">
+              Next →
+            </button>
+          </div>
+        </div>
+
+        <!-- Problem Summary -->
+        <div id="problem-summary" class="info-box" style="margin-bottom: 2rem">
+          <h3>Problem Summary</h3>
+          <div id="problem-summary-content"></div>
+        </div>
+
+        <!-- Current Step Explanation -->
+        <div id="step-explanation" class="step-explanation-box">
+          <h3 id="step-title">Step Title</h3>
+          <div id="step-description">Step description will appear here...</div>
+        </div>
+
+        <!-- Network Graph Visualization -->
+        <div id="network-graph-container" class="network-graph-wrapper">
+          <h3>Network Graph</h3>
+          <div id="network-graph"></div>
+        </div>
+
+        <!-- DP Table Container -->
+        <div id="dp-table-container" class="dp-table-wrapper">
+          <h3>Dynamic Programming Table</h3>
+          <div id="dp-table-content"></div>
+        </div>
+
+        <!-- Current Stage Calculation -->
+        <div id="calculation-box" class="calculation-box hidden">
+          <h4>Stage Calculation</h4>
+          <div id="calculation-content"></div>
+        </div>
+
+        <!-- Final Solution -->
+        <div id="solution-container" class="info-box hidden">
+          <h3>Optimal Solution</h3>
+          <div id="solution-details"></div>
+        </div>
+
+        <!-- Auto Solve -->
+        <div class="auto-solve-container">
+          <button id="auto-solve-btn" class="btn accent">
+            ▶ Auto Solve (Animate)
+          </button>
+          <button id="skip-to-end-btn" class="btn secondary">
+            Skip to Solution
+          </button>
+        </div>
+      </section>
+
+      <!-- Algorithm Explanation -->
+      <section id="algorithm-section" class="glass-panel">
+        <h2>Algorithm Explanation</h2>
+        <div class="algorithm-content">
+          <div class="algo-card">
+            <h4>Shortest Path Problem (Dynamic Programming)</h4>
+            <p>
+              Find the shortest path from a <strong>source node</strong> to a
+              <strong>destination node</strong>
+              in a multi-stage network. The network is divided into stages, and
+              we use backward recursion to find the optimal path.
+            </p>
+          </div>
+
+          <div class="algo-card">
+            <h4>Backward Recursion Formula</h4>
+            <div class="formula-box">
+              <p><strong>f<sub>k</sub>(x<sub>k</sub>) = </strong></p>
+              <ul style="list-style: none; padding-left: 1rem">
+                <li>
+                  • <code>0</code> if x<sub>k</sub> is the destination (final
+                  stage)
+                </li>
+                <li>
+                  •
+                  <code
+                    >min { d(x<sub>k</sub>, x<sub>k+1</sub>) +
+                    f<sub>k+1</sub>(x<sub>k+1</sub>) }</code
+                  >
+                  otherwise
+                </li>
+              </ul>
+              <p style="margin-top: 1rem"><strong>Where:</strong></p>
+              <ul style="list-style: none; padding-left: 1rem">
+                <li>
+                  • f<sub>k</sub>(x<sub>k</sub>) = minimum cost from state x<sub
+                    >k</sub
+                  >
+                  to destination
+                </li>
+                <li>
+                  • d(x<sub>k</sub>, x<sub>k+1</sub>) = direct cost from x<sub
+                    >k</sub
+                  >
+                  to x<sub>k+1</sub>
+                </li>
+                <li>
+                  • x<sub>k</sub>* = optimal decision at state x<sub>k</sub>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="algo-card">
+            <h4>Solution Approach</h4>
+            <p>
+              <strong>1. Backward Pass:</strong> Start from destination, compute
+              optimal cost to reach destination from each node.<br />
+              <strong>2. Forward Trace:</strong> Follow optimal decisions from
+              source to destination to find the shortest path.<br />
+              <strong>Time Complexity: O(n × m)</strong> where n is nodes and m
+              is edges.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p>OR Hub - Operations Research Algorithm Visualizers</p>
+      </footer>
+    </div>
+
+    <script src="js/shortestpath.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

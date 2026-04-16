@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sensitivity Analysis - LP Solver</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <a href="../index.html" class="back-to-dashboard">
+                <span>←</span> Back to Dashboard
+            </a>
+            <h1>Sensitivity <span class="highlight">Analysis</span></h1>
+            <p>Shadow Prices, Range of Optimality & Range of Feasibility</p>
+        </header>
+
+        <main>
+            <section id="input-section" class="glass-panel">
+                <div class="section-header">
+                    <h2>Problem Setup</h2>
+                    <div class="controls-top">
+                        <button id="generate-btn" class="btn secondary">
+                            Generate Random Problem
+                        </button>
+                        <button id="clear-btn" class="btn text-only">Clear</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Objective Function (Max Z = ...)</label>
+                    <div class="objective-inputs" id="objective-inputs">
+                        <div class="term">
+                            <input type="number" value="3" class="coeff-input" data-var="x1" />
+                            <span>x<sub>1</sub></span>
+                        </div>
+                        <span class="operator">+</span>
+                        <div class="term">
+                            <input type="number" value="5" class="coeff-input" data-var="x2" />
+                            <span>x<sub>2</sub></span>
+                        </div>
+                    </div>
+                    <div class="variable-controls">
+                        <button id="add-var-btn" class="btn small">+ Add Variable</button>
+                        <button id="remove-var-btn" class="btn small danger">
+                            - Remove Variable
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Constraints</label>
+                    <div id="constraints-container">
+                        <div class="constraint-row">
+                            <div class="term">
+                                <input type="number" value="1" class="coeff-input" />
+                                <span>x<sub>1</sub></span>
+                            </div>
+                            <span class="operator">+</span>
+                            <div class="term">
+                                <input type="number" value="0" class="coeff-input" />
+                                <span>x<sub>2</sub></span>
+                            </div>
+                            <select class="inequality-select">
+                                <option value="<=">≤</option>
+                                <option value=">=">≥</option>
+                                <option value="=">=</option>
+                            </select>
+                            <input type="number" value="4" class="rhs-input" />
+                        </div>
+                        <div class="constraint-row">
+                            <div class="term">
+                                <input type="number" value="0" class="coeff-input" />
+                                <span>x<sub>1</sub></span>
+                            </div>
+                            <span class="operator">+</span>
+                            <div class="term">
+                                <input type="number" value="2" class="coeff-input" />
+                                <span>x<sub>2</sub></span>
+                            </div>
+                            <select class="inequality-select">
+                                <option value="<=">≤</option>
+                                <option value=">=">≥</option>
+                                <option value="=">=</option>
+                            </select>
+                            <input type="number" value="12" class="rhs-input" />
+                        </div>
+                        <div class="constraint-row">
+                            <div class="term">
+                                <input type="number" value="3" class="coeff-input" />
+                                <span>x<sub>1</sub></span>
+                            </div>
+                            <span class="operator">+</span>
+                            <div class="term">
+                                <input type="number" value="2" class="coeff-input" />
+                                <span>x<sub>2</sub></span>
+                            </div>
+                            <select class="inequality-select">
+                                <option value="<=">≤</option>
+                                <option value=">=">≥</option>
+                                <option value="=">=</option>
+                            </select>
+                            <input type="number" value="18" class="rhs-input" />
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem">
+                        <button id="add-constraint-btn" class="btn small">
+                            + Add Constraint
+                        </button>
+                        <button id="remove-constraint-btn" class="btn small danger">
+                            - Remove Constraint
+                        </button>
+                    </div>
+                    <div class="non-negativity-label" style="
+                margin-top: 1rem;
+                color: var(--text-muted);
+                font-style: italic;
+              ">
+                        x<sub>1</sub>, x<sub>2</sub>, ... &ge; 0
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button id="solve-btn" class="btn primary large">
+                        Solve & Analyze Sensitivity
+                    </button>
+                </div>
+            </section>
+
+            <!-- Visualization Section -->
+            <section id="visualization-section" class="glass-panel hidden">
+                <div class="section-header">
+                    <h2>Solution & Analysis</h2>
+                </div>
+
+                <!-- Solution Summary -->
+                <div id="solution-container" class="info-box" style="margin-bottom: 2rem">
+                    <h3>Optimal Solution</h3>
+                    <div id="solution-details"></div>
+                </div>
+
+                <!-- Final Simplex Table -->
+                <div id="final-table-container" class="info-box" style="margin-bottom: 2rem">
+                    <h3>Optimal Tableau</h3>
+                    <div id="final-table-content" style="overflow-x: auto"></div>
+                </div>
+
+                <!-- Shadow Prices -->
+                <div id="shadow-prices-container" class="info-box"
+                    style="border-left-color: #10b981; margin-bottom: 2rem">
+                    <h3>Shadow Prices (Dual Prices)</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">
+                        The marginal value of each constraint - how much the objective function value would change
+                        for a one-unit increase in the RHS.
+                    </p>
+                    <div id="shadow-prices-content"></div>
+                </div>
+
+                <!-- Range of Optimality -->
+                <div id="optimality-range-container" class="info-box"
+                    style="border-left-color: #3b82f6; margin-bottom: 2rem">
+                    <h3>Range of Optimality</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">
+                        The range within which objective function coefficients can change without altering
+                        the current optimal basis.
+                    </p>
+                    <div id="optimality-range-content" style="overflow-x: auto"></div>
+                </div>
+
+                <!-- Range of Feasibility -->
+                <div id="feasibility-range-container" class="info-box"
+                    style="border-left-color: #f59e0b; margin-bottom: 2rem">
+                    <h3>Range of Feasibility</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">
+                        The range within which RHS values can change without altering the current optimal basis.
+                    </p>
+                    <div id="feasibility-range-content" style="overflow-x: auto"></div>
+                </div>
+
+                <!-- Matrix Components -->
+                <div id="matrix-components-container" class="info-box" style="border-left-color: #8b5cf6">
+                    <h3>Matrix Interpretation</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">
+                        Breakdown of the final tableau into its matrix components.
+                    </p>
+                    <div id="matrix-components-content"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Floating Toggle Button -->
+    <button id="toggle-format-btn" class="floating-toggle-btn hidden">
+        Show as Fractions
+    </button>
+
+    <script src="js/utils.js"></script>
+    <script src="js/simplex.js"></script>
+    <script src="js/sensitivityAnalysis.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+
+</html>

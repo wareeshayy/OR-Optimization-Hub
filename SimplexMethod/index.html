@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simplex Method Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <div class="app-container">
+    <header>
+      <a href="../index.html" class="back-to-dashboard">
+        <span>←</span> Back to Dashboard
+      </a>
+      <h1>Simplex <span class="highlight">Visualizer</span></h1>
+      <p>Interactive Linear Programming Solver</p>
+    </header>
+
+    <main>
+      <section id="input-section" class="glass-panel">
+        <div class="section-header">
+          <h2>Problem Setup</h2>
+          <div class="controls-top">
+            <button id="generate-btn" class="btn secondary">
+              Generate Random Problem
+            </button>
+            <button id="clear-btn" class="btn text-only">Clear</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 0.75rem;">
+            Objective Function:
+            <select id="objective-type-select"
+              style="padding: 0.4rem 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 6px; color: var(--text-main); font-family: var(--font-family); font-weight: 600;">
+              <option value="max">Maximize</option>
+              <option value="min">Minimize</option>
+            </select>
+            <span>Z =</span>
+          </label>
+          <div class="objective-inputs" id="objective-inputs">
+            <!-- Dynamic inputs for variables -->
+            <div class="term">
+              <input type="number" value="3" class="coeff-input" data-var="x1" />
+              <span>x<sub>1</sub></span>
+              <input type="text" class="var-name-input" placeholder="Name (optional)" data-var="x1" />
+            </div>
+            <span class="operator">+</span>
+            <div class="term">
+              <input type="number" value="5" class="coeff-input" data-var="x2" />
+              <span>x<sub>2</sub></span>
+              <input type="text" class="var-name-input" placeholder="Name (optional)" data-var="x2" />
+            </div>
+          </div>
+          <div class="variable-controls">
+            <button id="add-var-btn" class="btn small">+ Add Variable</button>
+            <button id="remove-var-btn" class="btn small danger">
+              - Remove Variable
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Constraints</label>
+          <div id="constraints-container">
+            <!-- Dynamic constraints -->
+            <div class="constraint-row">
+              <div class="term">
+                <input type="number" value="1" class="coeff-input" />
+                <span>x<sub>1</sub></span>
+              </div>
+              <span class="operator">+</span>
+              <div class="term">
+                <input type="number" value="0" class="coeff-input" />
+                <span>x<sub>2</sub></span>
+              </div>
+              <select class="inequality-select">
+                <option value="<=">≤</option>
+                <option value=">=">≥</option>
+                <option value="=">=</option>
+              </select>
+              <input type="number" value="4" class="rhs-input" />
+            </div>
+            <div class="constraint-row">
+              <div class="term">
+                <input type="number" value="0" class="coeff-input" />
+                <span>x<sub>1</sub></span>
+              </div>
+              <span class="operator">+</span>
+              <div class="term">
+                <input type="number" value="2" class="coeff-input" />
+                <span>x<sub>2</sub></span>
+              </div>
+              <select class="inequality-select">
+                <option value="<=">≤</option>
+                <option value=">=">≥</option>
+                <option value="=">=</option>
+              </select>
+              <input type="number" value="12" class="rhs-input" />
+            </div>
+            <div class="constraint-row">
+              <div class="term">
+                <input type="number" value="3" class="coeff-input" />
+                <span>x<sub>1</sub></span>
+              </div>
+              <span class="operator">+</span>
+              <div class="term">
+                <input type="number" value="2" class="coeff-input" />
+                <span>x<sub>2</sub></span>
+              </div>
+              <select class="inequality-select">
+                <option value="<=">≤</option>
+                <option value=">=">≥</option>
+                <option value="=">=</option>
+              </select>
+              <input type="number" value="18" class="rhs-input" />
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.5rem">
+            <button id="add-constraint-btn" class="btn small">
+              + Add Constraint
+            </button>
+            <button id="remove-constraint-btn" class="btn small danger">
+              - Remove Constraint
+            </button>
+          </div>
+          <div class="non-negativity-label" style="
+                margin-top: 1rem;
+                color: var(--text-muted);
+                font-style: italic;
+              ">
+            x<sub>1</sub>, x<sub>2</sub>, ... &ge; 0
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="solve-btn" class="btn primary large">
+            Initialize Simplex
+          </button>
+        </div>
+      </section>
+
+      <!-- Recovery Mode Section -->
+      <section id="recovery-section" class="glass-panel hidden">
+        <div class="section-header">
+          <h2>Final Table <span class="highlight">Recovery</span></h2>
+          <button id="back-to-standard-btn" class="btn text-only">
+            ← Back to Standard Mode
+          </button>
+        </div>
+
+        <!-- Input Method Tabs -->
+        <div class="recovery-tabs" style="display: flex; gap: 0; margin-bottom: 1.5rem;">
+          <button id="tab-direct-input" class="recovery-tab active"
+            style="flex: 1; padding: 1rem; background: var(--accent-color); border: none; border-radius: 8px 0 0 8px; color: white; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+            Direct Table Input
+          </button>
+          <button id="tab-constraint-input" class="recovery-tab"
+            style="flex: 1; padding: 1rem; background: rgba(255,255,255,0.1); border: none; border-radius: 0 8px 8px 0; color: var(--text-muted); font-weight: 600; cursor: pointer; transition: all 0.3s;">
+            From Constraints + B⁻¹
+          </button>
+        </div>
+
+        <!-- Tab 1: Direct Table Input -->
+        <div id="direct-input-panel" class="recovery-panel">
+          <p style="color: var(--text-muted); margin-bottom: 1rem;">
+            Enter the known values from your final tableau. Use <strong style="color: var(--accent-color);">?</strong>
+            for missing values.
+          </p>
+
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label>Table Dimensions</label>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span>Decision Variables:</span>
+                <input type="number" id="recovery-num-vars" value="2" min="1" max="10" style="width: 60px;"
+                  class="coeff-input">
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span>Constraints:</span>
+                <input type="number" id="recovery-num-constraints" value="3" min="1" max="10" style="width: 60px;"
+                  class="coeff-input">
+              </div>
+              <button id="generate-recovery-table-btn" class="btn small">Generate Table</button>
+            </div>
+          </div>
+
+          <div id="recovery-table-container" style="overflow-x: auto; margin-bottom: 1.5rem;">
+            <!-- Dynamic recovery table will be generated here -->
+          </div>
+
+          <!-- Original Problem Info (needed for recovery) -->
+          <div class="info-box" style="border-left-color: #f59e0b; margin-bottom: 1.5rem;">
+            <h4 style="margin-bottom: 1rem;">Original Problem (Required for Recovery)</h4>
+            <div id="recovery-original-problem-inputs">
+              <!-- Will be generated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Constraint + B^-1 Input -->
+        <div id="constraint-input-panel" class="recovery-panel hidden">
+          <p style="color: var(--text-muted); margin-bottom: 1rem;">
+            Enter the original constraints and basic variables. B⁻¹ will be computed automatically.
+          </p>
+
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label>Problem Dimensions</label>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span>Decision Variables:</span>
+                <input type="number" id="recovery-c-num-vars" value="2" min="1" max="10" style="width: 60px;"
+                  class="coeff-input">
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span>Constraints:</span>
+                <input type="number" id="recovery-c-num-constraints" value="3" min="1" max="10" style="width: 60px;"
+                  class="coeff-input">
+              </div>
+              <button id="generate-constraint-inputs-btn" class="btn small">Generate Inputs</button>
+            </div>
+          </div>
+
+          <!-- Objective Function -->
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label>Objective Function (Max Z = ...)</label>
+            <div id="recovery-objective-inputs"
+              style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <!-- Dynamic inputs -->
+            </div>
+          </div>
+
+          <!-- Constraints -->
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label>Constraints</label>
+            <div id="recovery-constraints-container">
+              <!-- Dynamic constraint rows -->
+            </div>
+          </div>
+
+          <!-- Basic Variables Selection -->
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label>Basic Variables in Final Solution</label>
+            <div id="basic-vars-selection" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <!-- Dynamic checkboxes for basic variable selection -->
+            </div>
+          </div>
+
+          <!-- Optional: Direct B^-1 Input -->
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label style="display: flex; align-items: center; gap: 0.5rem;">
+              <input type="checkbox" id="direct-binv-checkbox">
+              <span>I have B⁻¹ directly (optional)</span>
+            </label>
+            <div id="direct-binv-container" class="hidden" style="margin-top: 1rem;">
+              <p style="color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">
+                Enter B⁻¹ matrix values (one row per line, values separated by spaces or commas):
+              </p>
+              <textarea id="direct-binv-input" rows="4"
+                style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-main); font-family: monospace;"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recover Button -->
+        <div class="action-bar">
+          <button id="recover-btn" class="btn primary large">
+            🔍 Recover Missing Values
+          </button>
+        </div>
+      </section>
+
+      <!-- Recovery Results Section -->
+      <section id="recovery-results-section" class="glass-panel hidden">
+        <div class="section-header">
+          <h2>Recovery <span class="highlight">Results</span></h2>
+        </div>
+
+        <!-- Step-by-step calculations -->
+        <div id="recovery-steps-container" style="margin-bottom: 2rem;">
+          <!-- Steps will be rendered here -->
+        </div>
+
+        <!-- Final Recovered Table -->
+        <div id="recovered-table-container" class="info-box" style="border-left-color: #10b981;">
+          <h3>Recovered Final Tableau</h3>
+          <div id="recovered-table-content" style="overflow-x: auto;"></div>
+        </div>
+      </section>
+
+      <!-- Mode Toggle (shown on main input section) -->
+      <div id="mode-toggle-container" style="position: fixed; bottom: 2rem; left: 2rem; z-index: 100;">
+        <button id="toggle-recovery-mode-btn" class="btn accent" style="box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+          🔄 Switch to Recovery Mode
+        </button>
+      </div>
+
+      <section id="visualization-section" class="glass-panel hidden">
+        <div class="section-header">
+          <h2>Solution Process</h2>
+        </div>
+
+        <div id="standard-form-container" class="info-box hidden" style="margin-bottom: 2rem">
+          <h3>Standard Form</h3>
+          <div id="standard-form-content"></div>
+        </div>
+
+        <div id="tableau-container" class="tableau-wrapper">
+          <!-- Tableaus rendered here -->
+        </div>
+
+        <div id="solution-container" class="info-box hidden">
+          <h3>Final Solution</h3>
+          <div id="solution-details"></div>
+        </div>
+
+        <div id="analysis-btn-container" class="hidden" style="
+              margin-top: 1.5rem;
+              text-align: center;
+              display: flex;
+              gap: 1rem;
+              justify-content: center;
+              flex-wrap: wrap;
+            ">
+          <button id="sensitivity-btn" class="btn accent large" style="max-width: 400px">
+            Sensitivity Analysis
+          </button>
+          <button id="branch-bound-btn" class="btn primary large" style="max-width: 400px">
+            🌳 Branch & Bound (ILP)
+          </button>
+        </div>
+
+        <div id="sensitivity-analysis-wrapper" class="hidden" style="margin-top: 2rem">
+          <!-- Final Simplex Table -->
+          <div id="final-table-container" class="info-box" style="margin-bottom: 2rem">
+            <h3>Optimal Table</h3>
+            <div id="final-table-content" style="overflow-x: auto"></div>
+          </div>
+
+          <!-- Matrix Structure Reference -->
+          <div id="matrix-structure-container" class="info-box" style="border-left-color: #f59e0b; margin-bottom: 2rem">
+            <h3>Matrix Interpretation Structure</h3>
+            <div id="matrix-structure-content" style="overflow-x: auto"></div>
+          </div>
+
+          <!-- Matrix Components -->
+          <div id="matrix-components-container" class="info-box"
+            style="border-left-color: #3b82f6; margin-bottom: 2rem">
+            <h3>Matrix Components</h3>
+            <div id="matrix-components-content"></div>
+          </div>
+
+          <!-- Sensitivity Changes Section -->
+          <div id="sensitivity-changes-container" class="info-box" style="border-left-color: #10b981">
+            <h3>Sensitivity Analysis - What-If Changes</h3>
+            <div id="sensitivity-changes-content"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Branch and Bound Visualization Section -->
+      <section id="bb-visualization-section" class="glass-panel hidden">
+        <div class="section-header">
+          <h2>Branch and Bound Solution</h2>
+        </div>
+
+        <div id="bb-tree-container" class="bb-tree-wrapper">
+          <h3>Branching Tree</h3>
+          <div id="bb-tree-visual"></div>
+        </div>
+
+        <div id="bb-steps-container" class="bb-steps-wrapper">
+          <h3>Step-by-Step Solution</h3>
+          <div id="bb-steps-content"></div>
+        </div>
+
+        <div id="bb-solution-container" class="info-box hidden">
+          <h3>Optimal Integer Solution</h3>
+          <div id="bb-solution-details"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Toggle Button (always visible when visualization is shown) -->
+  <button id="toggle-format-btn" class="floating-toggle-btn hidden">
+    Show as Fractions
+  </button>
+
+  <script src="js/utils.js"></script>
+  <script src="js/simplex.js"></script>
+  <script src="js/branchAndBound.js"></script>
+  <script src="js/finalTableRecovery.js"></script>
+  <script src="js/sensitivityAnalysis.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+
+</html>

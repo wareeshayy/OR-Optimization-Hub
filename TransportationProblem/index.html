@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transportation Problem Solver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <div class="app-container">
+    <header>
+      <a href="../index.html" class="back-to-dashboard">
+        <span>←</span> Back to Dashboard
+      </a>
+      <h1>Transportation <span class="highlight">Solver</span></h1>
+      <p>Find Optimal Routes with NW Corner, LCM, VAM & MODI Methods</p>
+    </header>
+
+    <main>
+      <!-- Input Section -->
+      <section id="input-section" class="glass-panel">
+        <div class="section-header">
+          <h2>Problem Setup</h2>
+          <div class="controls-group">
+            <button id="generate-btn" class="btn secondary">
+              Generate Random
+            </button>
+            <button id="clear-btn" class="btn secondary small">Clear</button>
+          </div>
+        </div>
+
+        <!-- Dimensions -->
+        <div class="form-group">
+          <label>Problem Dimensions</label>
+          <div class="dimension-inputs">
+            <div class="input-wrapper">
+              <label style="text-transform: none; font-size: 0.85rem">
+                Number of Sources (2-10)
+              </label>
+              <input type="number" id="sources-input" min="2" max="10" value="3" />
+            </div>
+            <div class="input-wrapper">
+              <label style="text-transform: none; font-size: 0.85rem">
+                Number of Destinations (2-10)
+              </label>
+              <input type="number" id="destinations-input" min="2" max="10" value="4" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Cost Matrix -->
+        <div class="form-group">
+          <label>Cost Matrix, Supply & Demand</label>
+          <div id="matrix-container">
+            <!-- Dynamically generated matrix inputs -->
+          </div>
+        </div>
+
+        <!-- Method Selection -->
+        <div class="form-group">
+          <label>Select Solution Method</label>
+          <select id="method-select">
+            <option value="nw">Northwest Corner Method</option>
+            <option value="lcm">Least Cost Method (LCM)</option>
+            <option value="vam" selected>
+              Vogel's Approximation Method (VAM)
+            </option>
+            <option value="modi_only">
+              MODI Only (Input Existing IBFS)
+            </option>
+          </select>
+        </div>
+
+        <div id="method-info-box" class="info-box" style="border-left-color: var(--accent-color)">
+          <p style="font-size: 0.9rem; color: var(--text-muted)">
+            💡 The selected method will find an initial feasible solution,
+            then MODI (Modified Distribution) will verify and optimize it.
+          </p>
+        </div>
+
+        <button id="solve-btn" class="btn primary large">
+          Solve Transportation Problem
+        </button>
+      </section>
+
+      <!-- Visualization Section -->
+      <section id="visualization-section" class="glass-panel hidden">
+        <div class="section-header">
+          <h2>Solution Process</h2>
+        </div>
+
+        <!-- Problem Setup Display -->
+        <div id="problem-setup-container" class="info-box">
+          <h3>Problem Setup</h3>
+        </div>
+
+        <!-- Initial Solution -->
+        <div id="initial-solution-container" style="margin-top: 2rem"></div>
+
+        <!-- MODI Verification -->
+        <div id="modi-container" style="
+              margin-top: 2rem;
+              padding-top: 2rem;
+              border-top: 2px solid var(--glass-border);
+            "></div>
+
+        <!-- Final Solution -->
+        <div id="final-solution-container" style="
+              margin-top: 2rem;
+              padding-top: 2rem;
+              border-top: 2px solid var(--glass-border);
+            "></div>
+      </section>
+    </main>
+
+    <!-- Floating Toggle Button -->
+    <button id="toggle-format-btn" class="floating-toggle-btn hidden">
+      Show as Fractions
+    </button>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/utils.js"></script>
+  <script src="js/algorithms.js"></script>
+  <script src="js/visualization.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

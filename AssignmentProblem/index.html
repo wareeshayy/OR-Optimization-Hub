@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assignment Problem Solver - Hungarian Method</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <header>
+        <a href="../index.html" class="back-to-dashboard">
+          <span>←</span> Back to Dashboard
+        </a>
+        <h1>Assignment <span class="highlight">Solver</span></h1>
+        <p>
+          Optimal Assignment using the Hungarian Method (Kuhn-Munkres Algorithm)
+        </p>
+      </header>
+
+      <main>
+        <!-- Input Section -->
+        <section id="input-section" class="glass-panel">
+          <div class="section-header">
+            <h2>Problem Setup</h2>
+            <div class="controls-group">
+              <button id="generate-btn" class="btn secondary">
+                Generate Random
+              </button>
+              <button id="clear-btn" class="btn secondary small">Clear</button>
+            </div>
+          </div>
+
+          <!-- Problem Type -->
+          <div class="form-group">
+            <label>Problem Type</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="problem-type" value="min" checked />
+                <span class="radio-custom"></span>
+                Minimization (Min Cost)
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="problem-type" value="max" />
+                <span class="radio-custom"></span>
+                Maximization (Max Profit)
+              </label>
+            </div>
+          </div>
+
+          <!-- Dimensions -->
+          <div class="form-group">
+            <label>Problem Dimensions</label>
+            <div class="dimension-inputs">
+              <div class="input-wrapper">
+                <label style="text-transform: none; font-size: 0.85rem">
+                  Number of Workers/Tasks (2-10)
+                </label>
+                <input
+                  type="number"
+                  id="size-input"
+                  min="2"
+                  max="10"
+                  value="4"
+                />
+              </div>
+              <div class="input-wrapper checkbox-wrapper">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="unbalanced-check" />
+                  <span class="checkbox-custom"></span>
+                  Enable Unbalanced Problem (Different rows & columns)
+                </label>
+              </div>
+            </div>
+            <div id="unbalanced-inputs" class="dimension-inputs hidden">
+              <div class="input-wrapper">
+                <label style="text-transform: none; font-size: 0.85rem">
+                  Number of Workers (Rows)
+                </label>
+                <input
+                  type="number"
+                  id="rows-input"
+                  min="2"
+                  max="10"
+                  value="4"
+                />
+              </div>
+              <div class="input-wrapper">
+                <label style="text-transform: none; font-size: 0.85rem">
+                  Number of Tasks (Columns)
+                </label>
+                <input
+                  type="number"
+                  id="cols-input"
+                  min="2"
+                  max="10"
+                  value="5"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Cost Matrix -->
+          <div class="form-group">
+            <label>Cost/Profit Matrix</label>
+            <div id="matrix-container">
+              <!-- Dynamically generated matrix inputs -->
+            </div>
+          </div>
+
+          <!-- Prohibited Assignments -->
+          <div class="form-group">
+            <label>Prohibited Assignments (Optional)</label>
+            <p class="help-text">
+              <strong>Right-click</strong> or <strong>Ctrl+Click</strong> on
+              cells in the matrix to mark/unmark them as prohibited (∞).
+              Prohibited assignments represent impossible or forbidden
+              worker-task pairs.
+            </p>
+          </div>
+
+          <div class="info-box" style="border-left-color: var(--accent-color)">
+            <p style="font-size: 0.9rem; color: var(--text-muted)">
+              💡 <strong>Hungarian Method</strong> finds the optimal assignment
+              in O(n³) time. Each worker is assigned to exactly one task, and
+              each task is assigned to exactly one worker. <br /><br />
+              <strong>Use Cases:</strong> Job scheduling, resource allocation,
+              matching problems, etc.
+            </p>
+          </div>
+
+          <button id="solve-btn" class="btn primary large">
+            Solve Assignment Problem
+          </button>
+        </section>
+
+        <!-- Visualization Section -->
+        <section id="visualization-section" class="glass-panel hidden">
+          <div class="section-header">
+            <h2>Solution Process</h2>
+            <div class="controls-group">
+              <button id="new-problem-btn" class="btn secondary small">
+                ← New Problem
+              </button>
+            </div>
+          </div>
+
+          <!-- Problem Setup Display -->
+          <div id="problem-setup-container" class="info-box">
+            <h3>Problem Setup</h3>
+          </div>
+
+          <!-- Step-by-Step Solution -->
+          <div id="steps-container" style="margin-top: 2rem"></div>
+
+          <!-- Final Solution -->
+          <div
+            id="final-solution-container"
+            style="
+              margin-top: 2rem;
+              padding-top: 2rem;
+              border-top: 2px solid var(--glass-border);
+            "
+          ></div>
+        </section>
+      </main>
+
+      <footer>
+        <p>Assignment Problem Solver using Hungarian Method</p>
+      </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/hungarian.js"></script>
+    <script src="js/visualization.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
